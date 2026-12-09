@@ -14,9 +14,11 @@ declare global {
 		// interface Error {}
 		// interface PageData {}
 		interface Platform {
-			env: {
-				DB: D1Database;
-				WALLETWALLET_API_KEY?: string;
+				env: {
+					DB: D1Database;
+					WALLETWALLET_API_KEY?: string;
+					/** The Pile's ingest token: events are also snitched to the central db. */
+					PILE_INGEST_TOKEN?: string;
 				/** Banking's Billing entrypoint (src/lib/server/banking.ts). */
 				BANKING?: import('$lib/server/banking').BankingBilling;
 				/** JSON map of service name to bearer secret for the internal freeze API. */

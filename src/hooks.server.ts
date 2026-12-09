@@ -3,8 +3,10 @@ import { building } from '$app/environment';
 import { createAuth } from '$lib/server/auth';
 import { corsHeaders, withCors } from '$lib/server/cors';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
+import { configurePile } from '$lib/server/palantir';
 
 const handleBetterAuth: Handle = async ({ event, resolve }) => {
+	configurePile(event.platform?.env?.PILE_INGEST_TOKEN);
 	if (!event.platform?.env?.DB) throw new Error('D1 binding "DB" not found - are you running with wrangler?');
 
 	event.locals.auth = createAuth(event.platform.env.DB);
