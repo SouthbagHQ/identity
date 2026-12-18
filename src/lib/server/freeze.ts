@@ -197,7 +197,7 @@ async function chargeFee(
 	try {
 		// The key also reaches Banking, whose own idempotency index covers the case where the
 		// bank debited but the response (or our record of it) was lost.
-		await charge(env, { id: user.id, email: user.email, name: user.name }, amount, description, `identity|${idempotencyKey}`);
+		await charge(env, { id: user.id, email: user.email, name: user.name }, amount, description, `identity|${idempotencyKey}`, { createdAt: user.created_at, frozen: !!user.frozen });
 	} catch (error) {
 		console.error('freeze fee', kind, error);
 		status = 'failed';

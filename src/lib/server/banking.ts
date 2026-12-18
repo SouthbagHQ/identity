@@ -17,6 +17,7 @@ export interface BankingBilling {
 		/** The freeze-fee exception credential: Banking's FREEZE_FEE_SECRET, held only by Identity.
 		 * Required to charge a frozen account, and only for the exact review/wrong-answer fees. */
 		feeToken?: string;
+		openingProfile?: { createdAt: number; frozen: boolean };
 	}): Promise<{ balance: number; opened: boolean; duplicate?: boolean }>;
 	setStatus(input: {
 		userId: string;
@@ -46,7 +47,8 @@ export async function charge(
 	user: BankUser,
 	amount: number,
 	description: string,
-	idempotencyKey?: string
+	idempotencyKey?: string,
+	openingProfile?: { createdAt: number; frozen: boolean }
 ): Promise<{ balance: number | null; opened: boolean }> {
 	const billing = bank(env);
 	if (!billing) throw new Error('Billing is not configured (BANKING binding missing)');
@@ -58,7 +60,8 @@ export async function charge(
 		product: 'Southbag Identity',
 		description,
 		idempotencyKey,
-		feeToken: env.FREEZE_FEE_TOKEN
+		feeToken: env.FREEZE_FEE_TOKEN,
+		...(openingProfile ? { openingProfile } : {})
 	});
 	return { balance: result.balance ?? null, opened: result.opened };
 }

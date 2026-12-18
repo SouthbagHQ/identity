@@ -22,7 +22,7 @@ const COOKIE_DOMAIN = "southbag.cc";
  */
 const isSouthbagOrigin = (() => {
   try {
-    const { hostname } = new URL(env.ORIGIN);
+    const { hostname } = new URL(env.ORIGIN ?? "");
     return hostname === COOKIE_DOMAIN || hostname.endsWith(`.${COOKIE_DOMAIN}`);
   } catch {
     return false;
