@@ -160,8 +160,9 @@ async function handleToolsCall(request: Request, env: Env, message: { id: unknow
 	// Freeze check BEFORE any fee moves. Identity owns the freeze, so this reads the local user row
 	// directly - the source of truth the other services poll. Frozen accounts are not charged here;
 	// their only allowed charges are the unfreeze flow's own fees through /unfreeze.
-	const self = await db.prepare('SELECT frozen FROM user WHERE id = ?').bind(auth.user.id).first<{ frozen: number }>();
-	if (self?.frozen) return json(rpcResult(message.id, { content: [{ type: 'text', text: FROZEN_TEXT }], isError: true }));
+	const self = await db.prepare('SELECT frozen, created_at FROM user WHERE id = ?').bind(auth.user.id).first<{ frozen: number; created_at: number }>();
+	if (!self) return json(rpcResult(message.id, unknownOutcome()));
+	if (self.frozen) return json(rpcResult(message.id, { content: [{ type: 'text', text: FROZEN_TEXT }], isError: true }));
 
 	try {
 		await db.prepare("INSERT INTO mcp_call (idempotency_key, user_id, tool, args_hash, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'pending', ?, ?)")
@@ -189,7 +190,8 @@ async function handleToolsCall(request: Request, env: Env, message: { id: unknow
 		// Identity is the freeze source of truth and refused frozen accounts above; the credential
 		// lets Banking skip a central status callback that would deadlock (Identity -> Banking ->
 		// Identity). See Billing.charge in banking's worker.js.
-		feeToken: typeof env.FREEZE_FEE_TOKEN === 'string' ? env.FREEZE_FEE_TOKEN : undefined
+		feeToken: typeof env.FREEZE_FEE_TOKEN === 'string' ? env.FREEZE_FEE_TOKEN : undefined,
+		openingProfile: { createdAt: self.created_at, frozen: false }
 	});
 
 	let result: Json;
