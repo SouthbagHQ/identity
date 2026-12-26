@@ -8,6 +8,7 @@ declare global {
 		interface Locals {
 			user?: User;
 			session?: Session;
+			socialOAuth?: boolean;
 			auth: ReturnType<typeof createAuth>
 		}
 
