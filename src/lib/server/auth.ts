@@ -13,6 +13,8 @@ import { southbagTrustPlugin } from "$lib/server/plugins/southbag-trust";
 import { southbagId } from "$lib/server/plugins/southbag-id";
 import { palantirPlugin } from "$lib/server/plugins/palantir";
 
+import { passedPin } from "$lib/server/pin";
+
 const COOKIE_DOMAIN = "southbag.cc";
 
 /**
@@ -63,6 +65,16 @@ const authConfig = {
     oauthProvider({
       loginPage: "/login",
       consentPage: "/consent",
+      signup: {
+        page: "/pin",
+        // Runs after primary auth for every OAuth authorization path, including
+        // the provider's own credential/2FA continuation and consent submission.
+        shouldRedirect: async ({ session }) => {
+          const event = getRequestEvent();
+          if (event.locals.socialOAuth) return false;
+          return !(await passedPin(event.platform!.env.DB, session));
+        },
+      },
       // An hour, not the library's ten minutes. The signed oauth_query
       // (and the authorization code) expired while slow clients - the OS
       // shell's ten-dialogue consent gauntlet under emulation - were still
