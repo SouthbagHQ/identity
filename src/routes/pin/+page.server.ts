@@ -8,10 +8,12 @@ const destination = (url: URL) => url.searchParams.has('client_id')
 	? continueURL(url.searchParams)
 	: pinContinue(url.searchParams.get('next'));
 
+export const csr = false;
+
 export const load: PageServerLoad = async event => {
 	const session = event.locals.session;
 	if (!session) redirect(303, `/login${new URL(destination(event.url), event.url).search}`);
-	event.setHeaders({ 'cache-control': 'private, no-store' });
+	event.setHeaders({ 'cache-control': 'private, no-store', 'content-security-policy': "script-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" });
 	const db = event.platform!.env.DB;
 	if (await passedPin(db, session)) redirect(303, destination(event.url));
 	return { setup: !(await hasPin(db, session.userId)) };

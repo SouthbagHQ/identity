@@ -21,6 +21,7 @@
 
 <svelte:head>
 	<link rel="icon" href="/logo.png" type="image/png" />
+	{#if !data.noAnalytics}
 	<script
 		src="https://cdn.jsdelivr.net/gh/southbag-agent/southbag.js@ffb01b96602e488702acd5897ddc384f0d65cbec/southbag.js" integrity="sha384-dUuMJLfNDWaxW0dKYOA/XcF6mMyMa5kzHCkzNSkMQpeRpqjfn6/l+AFUi5Nd6Y9v" crossorigin="anonymous"
 		data-app="identity"
@@ -28,6 +29,7 @@
 		data-user-email={data.user?.email}
 		data-user-name={data.user?.name}
 	></script>
+	{/if}
 </svelte:head>
 <div class="southbag-shell">
 	{@render children()}
