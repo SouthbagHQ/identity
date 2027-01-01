@@ -22,7 +22,10 @@
 	// Unfreeze fees are taken from Southbag Online Banking through its Billing entrypoint, and the
 	// freeze state is mirrored back to Banking's local status through the same binding. Deploy
 	// banking (with setStatus) first. See src/lib/server/banking.ts.
-	"services": [{ "binding": "BANKING", "service": "southbag-online-banking", "entrypoint": "Billing" }],
+	"services": [
+		{ "binding": "BANKING", "service": "southbag-online-banking", "entrypoint": "Billing" },
+		{ "binding": "INFERENCE", "service": "southbag-ai-gateway", "entrypoint": "IdentityInference" }
+	],
 	// Optional INTERNAL_API_SECRETS_NEXT has the same JSON format. Set it first to overlap
 	// new service keys with the unchanged original map, then switch service credentials.
 	// `wrangler secret put INTERNAL_API_SECRETS` with JSON like

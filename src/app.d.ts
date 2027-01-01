@@ -17,6 +17,7 @@ declare global {
 		interface Platform {
 				env: {
 					DB: D1Database;
+					INFERENCE: Fetcher;
 					WALLETWALLET_API_KEY?: string;
 					/** The Pile's ingest token: events are also snitched to the central db. */
 					PILE_INGEST_TOKEN?: string;

@@ -1,6 +1,6 @@
 import { env } from '$env/dynamic/private';
 
-const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+import { getRequestEvent } from '$app/server';
 
 /**
  * The model Southbag Identity™ trusts with your entire face.
@@ -49,9 +49,9 @@ export const generateJson = async <T>({
 	schemaName: string;
 	schema: JsonSchema;
 }): Promise<T> => {
-	const apiKey = env.OPENROUTER_KEY;
-	if (!apiKey) {
-		throw new Error('OPENROUTER_KEY is not configured. Southbag cannot see you.');
+	const inference = getRequestEvent().platform?.env.INFERENCE;
+	if (!inference) {
+		throw new Error('The inference service is not configured. Southbag cannot see you.');
 	}
 
 	const content: ChatContentPart[] = [
@@ -59,10 +59,9 @@ export const generateJson = async <T>({
 		...images.map((url) => ({ type: 'image_url' as const, image_url: { url } }))
 	];
 
-	const response = await fetch(OPENROUTER_ENDPOINT, {
+	const response = await inference.fetch('https://inference.internal/v1/chat/completions', {
 		method: 'POST',
 		headers: {
-			authorization: `Bearer ${apiKey}`,
 			'content-type': 'application/json',
 			'http-referer': env.ORIGIN || 'https://identity.southbag.cc',
 			'x-title': 'Southbag Identity'
